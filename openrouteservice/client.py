@@ -44,15 +44,8 @@ _RETRIABLE_STATUSES = set([503])  # noqa
 class Client(object):
     """Performs requests to the ORS API services."""
 
-    def __init__(
-        self,
-        key=None,
-        base_url=_DEFAULT_BASE_URL,
-        timeout=60,
-        retry_timeout=60,
-        requests_kwargs=None,
-        retry_over_query_limit=True,
-    ):
+    def __init__(self, key=None, base_url=_DEFAULT_BASE_URL, timeout=60,
+        retry_timeout=60, requests_kwargs=None, retry_over_query_limit=True):
         """
         Initialize the openrouteservice client.
 
@@ -81,31 +74,31 @@ class Client(object):
             limit is reached (HTTP 429). Default False.
         :type retry_over_query_limit: bool
         """
-
-        self._session = requests.Session()
-        self._key = key
+        self.key = key
         self._base_url = base_url
-
-        if self._base_url == _DEFAULT_BASE_URL and key is None:
-            raise ValueError(
-                "No API key was specified. Please visit https://openrouteservice.org/sign-up to create one."
-            )
-
-        self._timeout = timeout
-        self._retry_over_query_limit = retry_over_query_limit
         self._retry_timeout = timedelta(seconds=retry_timeout)
+        self._retry_over_query_limit = retry_over_query_limit
+    
+        # Initialize requests session
+        self._session = requests.Session()
+    
+        # Set up default headers
+        self._session.headers.update({
+            "User-Agent": _USER_AGENT,
+        })
+    
+        # Add API key to headers if provided
+        if key:
+            self._session.headers.update({
+                "Authorization": key,
+            })
+    
+        # Set up requests kwargs with timeout
         self._requests_kwargs = requests_kwargs or {}
-        self._requests_kwargs.update(
-            {
-                "headers": {
-                    "User-Agent": _USER_AGENT,
-                    "Content-type": "application/json",
-                    "Authorization": self._key,
-                },
-                "timeout": self._timeout,
-            }
-        )
-
+        if timeout is not None:
+            self._requests_kwargs["timeout"] = timeout
+    
+        # Initialize request object placeholder
         self._req = None
 
     def request(
