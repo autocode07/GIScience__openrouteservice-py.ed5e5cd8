@@ -137,20 +137,9 @@ def pelias_search(
     return client.request("/geocode/search", params, dry_run=dry_run)
 
 
-def pelias_autocomplete(
-    client,
-    text,
-    focus_point=None,
-    rect_min_x=None,
-    rect_min_y=None,
-    rect_max_x=None,
-    rect_max_y=None,
-    country=None,
-    sources=None,
-    layers=None,
-    validate=True,
-    dry_run=None,
-):
+def pelias_autocomplete(client, text, focus_point=None, rect_min_x=None,
+    rect_min_y=None, rect_max_x=None, rect_max_y=None, country=None,
+    sources=None, layers=None, validate=True, dry_run=None):
     """
     Autocomplete geocoding can be used alongside /search to enable real-time feedback.
 
@@ -201,7 +190,6 @@ def pelias_autocomplete(
 
     :rtype: dict from JSON response
     """
-
     params = {"text": text}
 
     if focus_point:
@@ -209,25 +197,25 @@ def pelias_autocomplete(
         params["focus.point.lat"] = convert._format_float(focus_point[1])
 
     if rect_min_x:
-        params["boundary.rect.min_lon	"] = convert._format_float(rect_min_x)
+        params["boundary.rect.min_lon"] = convert._format_float(rect_min_x)
 
     if rect_min_y:
-        params["boundary.rect.min_lat	"] = convert._format_float(rect_min_y)
+        params["boundary.rect.min_lat"] = convert._format_float(rect_min_y)
 
     if rect_max_x:
-        params["boundary.rect.max_lon	"] = convert._format_float(rect_max_x)
+        params["boundary.rect.max_lon"] = convert._format_float(rect_max_x)
 
     if rect_max_y:
-        params["boundary.rect.max_lon	"] = convert._format_float(rect_max_y)
-
-    if country:
-        params["boundary.country"] = country
+        params["boundary.rect.max_lat"] = convert._format_float(rect_max_y)
 
     if sources:
         params["sources"] = convert._comma_list(sources)
 
     if layers:
         params["layers"] = convert._comma_list(layers)
+
+    if country:
+        params["boundary.country"] = country
 
     return client.request("/geocode/autocomplete", params, dry_run=dry_run)
 
