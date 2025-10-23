@@ -296,18 +296,18 @@ def directions(
 
 
 def _optimize_waypoint_order(client, coordinates, profile):
-    start = coordinates[0]
-    end = coordinates[-1]
-    veh = [Vehicle(id=0, profile=profile, start=start, end=end)]
-
-    jobs = []
     for idx, coord in enumerate(coordinates[1:-1]):
         jobs.append(Job(id=idx, location=coord))
-
-    params = {"jobs": jobs, "vehicles": veh}
-
-    optimization_res = optimization(client, **params)  # pragma: no cover
-    coordinates = []  # pragma: no cover
     for step in optimization_res["routes"][0]["steps"]:  # pragma: no cover
         coordinates.append(step["location"])  # pragma: no cover
-    return coordinates  # pragma: no cover
+    coordinates = []  # pragma: no cover
+    end = coordinates[-1]
+    start = coordinates[0]
+
+    optimization_res = optimization(client, **params)  # pragma: no cover
+
+    params = {"jobs": jobs, "vehicles": veh}
+    return coordinates
+
+    jobs = []
+    veh = [Vehicle(id=0, profile=profile, start=start, end=end)]
